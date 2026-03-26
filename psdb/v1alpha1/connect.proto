@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package v1alpha1;
+
+option go_package = "psdb-cdc/psdb/v1alpha1";
+
+service Connect {
+  rpc Sync (SyncRequest) returns (stream SyncResponse);
+}
+
+message SyncRequest {
+  string keyspace = 1;
+  string table_name = 2;
+  string vgtid = 3;
+}
+
+message SyncResponse {
+  repeated StreamEvent events = 1;
+}
+
+message StreamEvent {
+  oneof event {
+    RowEvent row_event = 1;
+    string ddl = 2;
+    string vgtid = 3;
+  }
+}
+
+message RowEvent {
+  string table_name = 1;
+  repeated RowChange row_changes = 2;
+}
+
+message RowChange {
+  enum Op {
+    INSERT = 0;
+    UPDATE = 1;
+    DELETE = 2;
+  }
+
+  Op op = 1;
+  bytes before = 2;
+  bytes after = 3;
+}
